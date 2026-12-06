@@ -1,25 +1,29 @@
 <?php declare(strict_types=1);
 
-namespace Gratis\Forms;
+namespace Juslintek\Forms;
 
-use Gratis\Forms\Storage\Submissions;
+use Juslintek\Forms\Storage\Submissions;
 
 defined('ABSPATH') || exit;
 
 /**
  * Handles AJAX form submissions: nonce + honeypot + optional reCAPTCHA v3
  * checks, per-field server-side validation/sanitisation, persistence to the
- * custom submissions table, admin notification, and a `gratis_form_submitted`
+ * custom submissions table, admin notification, and a `juslintek_form_submitted`
  * action for automations.
  */
 final class Submission {
+
+    public const ACTION       = 'juslintek_form_submit';
+    public const NONCE_ACTION = 'juslintek_form_submit';
+    public const NONCE_FIELD  = '_juslintek_form_nonce';
 
     /**
      * Register the AJAX endpoints (logged-in and anonymous).
      */
     public static function register(): void {
-        add_action('wp_ajax_gratis_form_submit', [__CLASS__, 'handle']);
-        add_action('wp_ajax_nopriv_gratis_form_submit', [__CLASS__, 'handle']);
+        add_action('wp_ajax_' . self::ACTION, [__CLASS__, 'handle']);
+        add_action('wp_ajax_nopriv_' . self::ACTION, [__CLASS__, 'handle']);
     }
 
     /**
@@ -28,27 +32,33 @@ final class Submission {
     public static function handle(): void {
         $form_id = isset($_POST['form_id']) ? absint(wp_unslash($_POST['form_id'])) : 0;
 
-        $nonce = isset($_POST['_gf_nonce']) ? sanitize_text_field(wp_unslash($_POST['_gf_nonce'])) : '';
-        if ('' === $nonce || !wp_verify_nonce($nonce, 'gratis_form_' . $form_id)) {
-            wp_send_json_error(['message' => __('Security check failed. Please reload and try again.', 'gratis-forms')], 403);
+        $nonce = isset($_POST[self::NONCE_FIELD]) ? sanitize_text_field(wp_unslash($_POST[self::NONCE_FIELD])) : '';
+        if ('' === $nonce || !wp_verify_nonce($nonce, self::NONCE_ACTION)) {
+            wp_send_json_error(
+                [
+                    'code'    => 'invalid_nonce',
+                    'message' => __('Security check failed. Please reload and try again.', 'juslintek-forms'),
+                ],
+                403
+            );
         }
 
         $form = $form_id > 0 ? get_post($form_id) : null;
         if (!$form || FormPostType::POST_TYPE !== $form->post_type || 'publish' !== $form->post_status) {
-            wp_send_json_error(['message' => __('Form not found.', 'gratis-forms')], 404);
+            wp_send_json_error(['message' => __('Form not found.', 'juslintek-forms')], 404);
         }
 
         // Honeypot: a filled value means a bot. Pretend success to avoid hints.
-        $honeypot = isset($_POST['gf_hp']) ? sanitize_text_field(wp_unslash($_POST['gf_hp'])) : '';
+        $honeypot = isset($_POST['juslintek_form_hp']) ? sanitize_text_field(wp_unslash($_POST['juslintek_form_hp'])) : '';
         if ('' !== $honeypot) {
-            wp_send_json_success(['message' => __('Thank you for your submission.', 'gratis-forms')]);
+            wp_send_json_success(['message' => __('Thank you for your submission.', 'juslintek-forms')]);
         }
 
         // Optional reCAPTCHA v3.
         if ((int) get_post_meta($form_id, FormPostType::META_RECAPTCHA, true) === 1 && Settings::recaptcha_ready()) {
-            $token = isset($_POST['gf_recaptcha_token']) ? sanitize_text_field(wp_unslash($_POST['gf_recaptcha_token'])) : '';
+            $token = isset($_POST['juslintek_form_recaptcha_token']) ? sanitize_text_field(wp_unslash($_POST['juslintek_form_recaptcha_token'])) : '';
             if (!self::verify_recaptcha($token)) {
-                wp_send_json_error(['message' => __('Spam check failed. Please try again.', 'gratis-forms')], 422);
+                wp_send_json_error(['message' => __('Spam check failed. Please try again.', 'juslintek-forms')], 422);
             }
         }
 
@@ -82,7 +92,7 @@ final class Submission {
         if (!empty($errors)) {
             wp_send_json_error(
                 [
-                    'message' => __('Please correct the highlighted fields.', 'gratis-forms'),
+                    'message' => __('Please correct the highlighted fields.', 'juslintek-forms'),
                     'errors'  => $errors,
                 ],
                 422
@@ -107,11 +117,11 @@ final class Submission {
          * @param array<string,mixed> $data          Sanitised submitted values keyed by label.
          * @param int                 $submission_id New submission row ID.
          */
-        do_action('gratis_form_submitted', $form_id, $data, $submission_id);
+        do_action('juslintek_form_submitted', $form_id, $data, $submission_id);
 
         wp_send_json_success(
             [
-                'message'       => __('Thank you for your submission.', 'gratis-forms'),
+                'message'       => __('Thank you for your submission.', 'juslintek-forms'),
                 'submission_id' => $submission_id,
             ]
         );
@@ -139,7 +149,7 @@ final class Submission {
             $values = array_values(array_filter(array_map('sanitize_text_field', $raw), static fn($v) => '' !== $v));
             if ($required && empty($values)) {
                 /* translators: %s: field label. */
-                return [null, sprintf(__('%s is required.', 'gratis-forms'), $label)];
+                return [null, sprintf(__('%s is required.', 'juslintek-forms'), $label)];
             }
             return [implode(', ', $values), null];
         }
@@ -158,12 +168,12 @@ final class Submission {
 
         if ($required && '' === $value) {
             /* translators: %s: field label. */
-            return [null, sprintf(__('%s is required.', 'gratis-forms'), $label)];
+            return [null, sprintf(__('%s is required.', 'juslintek-forms'), $label)];
         }
 
         if ('email' === $type && '' !== $value && !is_email($value)) {
             /* translators: %s: field label. */
-            return [null, sprintf(__('%s must be a valid email address.', 'gratis-forms'), $label)];
+            return [null, sprintf(__('%s must be a valid email address.', 'juslintek-forms'), $label)];
         }
 
         return [$value, null];
@@ -182,7 +192,7 @@ final class Submission {
         if (empty($_FILES[$key]) || !isset($_FILES[$key]['name']) || '' === $_FILES[$key]['name']) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
             if ($required) {
                 /* translators: %s: field label. */
-                return ['', sprintf(__('%s is required.', 'gratis-forms'), $label)];
+                return ['', sprintf(__('%s is required.', 'juslintek-forms'), $label)];
             }
             return ['', null];
         }
@@ -198,7 +208,7 @@ final class Submission {
         }
         if (empty($uploaded['url'])) {
             /* translators: %s: field label. */
-            return ['', sprintf(__('%s could not be uploaded.', 'gratis-forms'), $label)];
+            return ['', sprintf(__('%s could not be uploaded.', 'juslintek-forms'), $label)];
         }
 
         return [esc_url_raw((string) $uploaded['url']), null];
@@ -341,7 +351,7 @@ final class Submission {
             return false;
         }
 
-        $response = wp_remote_post(
+        $response = wp_safe_remote_post(
             'https://www.google.com/recaptcha/api/siteverify',
             [
                 'timeout' => 5,
@@ -391,7 +401,7 @@ final class Submission {
         }
 
         /* translators: %s: form title. */
-        $subject = sprintf(__('New submission: %s', 'gratis-forms'), get_the_title($form_id));
+        $subject = sprintf(__('New submission: %s', 'juslintek-forms'), get_the_title($form_id));
         wp_mail($recipients, $subject, implode("\n", $lines));
     }
 

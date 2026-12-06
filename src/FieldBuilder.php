@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-namespace Gratis\Forms;
+namespace Juslintek\Forms;
 
 defined('ABSPATH') || exit;
 
@@ -14,16 +14,16 @@ defined('ABSPATH') || exit;
  */
 final class FieldBuilder {
 
-    private const NONCE_ACTION = 'gratis_forms_save_fields';
-    private const NONCE_FIELD  = 'gratis_forms_fields_nonce';
+    private const NONCE_ACTION = 'juslintek_forms_save_fields';
+    private const NONCE_FIELD  = 'juslintek_forms_fields_nonce';
 
     /**
      * Register the meta boxes on the form edit screen.
      */
     public static function register(): void {
         add_meta_box(
-            'gratis-forms-builder',
-            __('Form Builder', 'gratis-forms'),
+            'juslintek-forms-builder',
+            __('Form Builder', 'juslintek-forms'),
             [__CLASS__, 'render_builder'],
             FormPostType::POST_TYPE,
             'normal',
@@ -31,8 +31,8 @@ final class FieldBuilder {
         );
 
         add_meta_box(
-            'gratis-forms-settings',
-            __('Form Settings', 'gratis-forms'),
+            'juslintek-forms-settings',
+            __('Form Settings', 'juslintek-forms'),
             [__CLASS__, 'render_settings'],
             FormPostType::POST_TYPE,
             'side',
@@ -43,10 +43,10 @@ final class FieldBuilder {
     /**
      * Enqueue the builder assets only on the form edit screen.
      *
-     * @param string $hook Current admin page hook suffix.
+     * @param mixed $hook Current admin page hook suffix.
      */
-    public static function enqueue(string $hook): void {
-        if ('post.php' !== $hook && 'post-new.php' !== $hook) {
+    public static function enqueue($hook = ''): void {
+        if (!is_string($hook) || ('post.php' !== $hook && 'post-new.php' !== $hook)) {
             return;
         }
         if (get_post_type() !== FormPostType::POST_TYPE) {
@@ -54,42 +54,42 @@ final class FieldBuilder {
         }
 
         wp_enqueue_style(
-            'gratis-forms-builder',
-            GRATIS_FORMS_URL . 'assets/builder.css',
+            'juslintek-forms-builder',
+            JUSLINTEK_FORMS_URL . 'assets/builder.css',
             [],
-            GRATIS_FORMS_VERSION
+            JUSLINTEK_FORMS_VERSION
         );
         wp_enqueue_script(
-            'gratis-forms-builder',
-            GRATIS_FORMS_URL . 'assets/builder.js',
+            'juslintek-forms-builder',
+            JUSLINTEK_FORMS_URL . 'assets/builder.js',
             [],
-            GRATIS_FORMS_VERSION,
+            JUSLINTEK_FORMS_VERSION,
             true
         );
         wp_localize_script(
-            'gratis-forms-builder',
-            'GratisFormsBuilder',
+            'juslintek-forms-builder',
+            'JuslintekFormsBuilder',
             [
                 'types' => FormPostType::FIELD_TYPES,
                 'i18n'  => [
-                    'addField'    => __('Add field', 'gratis-forms'),
-                    'label'       => __('Label', 'gratis-forms'),
-                    'placeholder' => __('Placeholder', 'gratis-forms'),
-                    'options'     => __('Options (one per line)', 'gratis-forms'),
-                    'required'    => __('Required', 'gratis-forms'),
-                    'remove'      => __('Remove', 'gratis-forms'),
-                    'drag'        => __('Drag to reorder', 'gratis-forms'),
-                    'empty'       => __('No fields yet. Add your first field below.', 'gratis-forms'),
-                    'conditional' => __('Conditional logic', 'gratis-forms'),
-                    'condShow'    => __('Show', 'gratis-forms'),
-                    'condHide'    => __('Hide', 'gratis-forms'),
-                    'condWhen'    => __('this field when', 'gratis-forms'),
-                    'condIs'      => __('is', 'gratis-forms'),
-                    'condIsNot'   => __('is not', 'gratis-forms'),
-                    'condContains' => __('contains', 'gratis-forms'),
-                    'condValue'   => __('Value', 'gratis-forms'),
-                    'condSelect'  => __('— Select a field —', 'gratis-forms'),
-                    'condNoFields' => __('Add another field first to use it as a condition.', 'gratis-forms'),
+                    'addField'     => __('Add field', 'juslintek-forms'),
+                    'label'        => __('Label', 'juslintek-forms'),
+                    'placeholder'  => __('Placeholder', 'juslintek-forms'),
+                    'options'      => __('Options (one per line)', 'juslintek-forms'),
+                    'required'     => __('Required', 'juslintek-forms'),
+                    'remove'       => __('Remove', 'juslintek-forms'),
+                    'drag'         => __('Drag to reorder', 'juslintek-forms'),
+                    'empty'        => __('No fields yet. Add your first field below.', 'juslintek-forms'),
+                    'conditional'  => __('Conditional logic', 'juslintek-forms'),
+                    'condShow'     => __('Show', 'juslintek-forms'),
+                    'condHide'     => __('Hide', 'juslintek-forms'),
+                    'condWhen'     => __('this field when', 'juslintek-forms'),
+                    'condIs'       => __('is', 'juslintek-forms'),
+                    'condIsNot'    => __('is not', 'juslintek-forms'),
+                    'condContains' => __('contains', 'juslintek-forms'),
+                    'condValue'    => __('Value', 'juslintek-forms'),
+                    'condSelect'   => __('— Select a field —', 'juslintek-forms'),
+                    'condNoFields' => __('Add another field first to use it as a condition.', 'juslintek-forms'),
                 ],
             ]
         );
@@ -107,14 +107,14 @@ final class FieldBuilder {
         $fields = is_array($fields) ? $fields : [];
         $json   = wp_json_encode(array_values($fields));
 
-        echo '<p class="description">' . esc_html__('Add, configure and drag to reorder your form fields. Embed the form with the shortcode shown in the sidebar.', 'gratis-forms') . '</p>';
-        echo '<div id="gratis-forms-builder-root" data-types="' . esc_attr((string) wp_json_encode(FormPostType::FIELD_TYPES)) . '"></div>';
+        echo '<p class="description">' . esc_html__('Add, configure and drag to reorder your form fields. Embed the form with the shortcode shown in the sidebar.', 'juslintek-forms') . '</p>';
+        echo '<div id="juslintek-forms-builder-root" data-types="' . esc_attr((string) wp_json_encode(FormPostType::FIELD_TYPES)) . '"></div>';
 
         // Hidden model consumed/updated by builder.js; decoded on save.
-        echo '<textarea id="gratis-forms-fields" name="gratis_forms_fields" class="gratis-forms-fields-json" hidden>' . esc_textarea((string) $json) . '</textarea>';
+        echo '<textarea id="juslintek-forms-fields" name="juslintek_forms_fields" class="juslintek-forms-fields-json" hidden>' . esc_textarea((string) $json) . '</textarea>';
 
         // Progressive-enhancement fallback for when JS is disabled.
-        echo '<noscript><p>' . esc_html__('The visual form builder requires JavaScript. Field configuration is stored as JSON.', 'gratis-forms') . '</p></noscript>';
+        echo '<noscript><p>' . esc_html__('The visual form builder requires JavaScript. Field configuration is stored as JSON.', 'juslintek-forms') . '</p></noscript>';
     }
 
     /**
@@ -125,27 +125,32 @@ final class FieldBuilder {
     public static function render_settings(\WP_Post $post): void {
         $notify    = (string) get_post_meta($post->ID, FormPostType::META_NOTIFY, true);
         $recaptcha = (int) get_post_meta($post->ID, FormPostType::META_RECAPTCHA, true);
-        $shortcode = '[gratis_form id="' . (int) $post->ID . '"]';
+        $shortcode = '[juslintek_form id="' . (int) $post->ID . '"]';
 
-        echo '<p><label for="gratis_forms_notify"><strong>' . esc_html__('Notification email', 'gratis-forms') . '</strong></label><br>';
-        echo '<input type="text" id="gratis_forms_notify" name="gratis_forms_notify" class="widefat" value="' . esc_attr($notify) . '" placeholder="' . esc_attr(get_option('admin_email')) . '">';
-        echo '<span class="description">' . esc_html__('Comma-separate multiple addresses. Defaults to the site admin email.', 'gratis-forms') . '</span></p>';
+        echo '<p><label for="juslintek_forms_notify"><strong>' . esc_html__('Notification email', 'juslintek-forms') . '</strong></label><br>';
+        echo '<input type="text" id="juslintek_forms_notify" name="juslintek_forms_notify" class="widefat" value="' . esc_attr($notify) . '" placeholder="' . esc_attr(get_option('admin_email')) . '">';
+        echo '<span class="description">' . esc_html__('Comma-separate multiple addresses. Defaults to the site admin email.', 'juslintek-forms') . '</span></p>';
 
-        echo '<p><label><input type="checkbox" name="gratis_forms_recaptcha" value="1"' . checked($recaptcha, 1, false) . '> ';
-        echo esc_html__('Protect this form with reCAPTCHA v3', 'gratis-forms') . '</label><br>';
-        echo '<span class="description">' . esc_html__('Requires site/secret keys under Forms → Settings.', 'gratis-forms') . '</span></p>';
+        echo '<p><label><input type="checkbox" name="juslintek_forms_recaptcha" value="1"' . checked($recaptcha, 1, false) . '> ';
+        echo esc_html__('Protect this form with reCAPTCHA v3', 'juslintek-forms') . '</label><br>';
+        echo '<span class="description">' . esc_html__('Requires site/secret keys under Forms → Settings.', 'juslintek-forms') . '</span></p>';
 
-        echo '<p><strong>' . esc_html__('Shortcode', 'gratis-forms') . '</strong><br>';
+        echo '<p><strong>' . esc_html__('Shortcode', 'juslintek-forms') . '</strong><br>';
         echo '<input type="text" class="widefat" readonly onfocus="this.select()" value="' . esc_attr($shortcode) . '"></p>';
     }
 
     /**
      * Persist the builder fields and per-form settings.
      *
-     * @param int      $post_id Saved post ID.
-     * @param \WP_Post $post    Saved post object.
+     * @param mixed $post_id Saved post ID.
+     * @param mixed $post    Saved post object.
      */
-    public static function save(int $post_id, \WP_Post $post): void {
+    public static function save($post_id, $post): void {
+        if (!is_numeric($post_id) || !($post instanceof \WP_Post)) {
+            return;
+        }
+        $post_id = (int) $post_id;
+
         if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
             return;
         }
@@ -166,21 +171,21 @@ final class FieldBuilder {
 
         // Decode and normalise the field model. Raw JSON is decoded then each
         // field is individually sanitised in sanitize_fields().
-        $raw_json = isset($_POST['gratis_forms_fields'])
-            ? wp_unslash($_POST['gratis_forms_fields']) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+        $raw_json = isset($_POST['juslintek_forms_fields'])
+            ? wp_unslash($_POST['juslintek_forms_fields']) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
             : '[]';
         $decoded  = json_decode(is_string($raw_json) ? $raw_json : '[]', true);
         $fields   = self::sanitize_fields(is_array($decoded) ? $decoded : []);
         update_post_meta($post_id, FormPostType::META_FIELDS, $fields);
 
         // Notification recipients.
-        $notify = isset($_POST['gratis_forms_notify'])
-            ? sanitize_text_field(wp_unslash($_POST['gratis_forms_notify']))
+        $notify = isset($_POST['juslintek_forms_notify'])
+            ? sanitize_text_field(wp_unslash($_POST['juslintek_forms_notify']))
             : '';
         update_post_meta($post_id, FormPostType::META_NOTIFY, $notify);
 
         // Per-form reCAPTCHA toggle.
-        update_post_meta($post_id, FormPostType::META_RECAPTCHA, isset($_POST['gratis_forms_recaptcha']) ? 1 : 0);
+        update_post_meta($post_id, FormPostType::META_RECAPTCHA, isset($_POST['juslintek_forms_recaptcha']) ? 1 : 0);
     }
 
     /**

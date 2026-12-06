@@ -1,9 +1,9 @@
 <?php declare(strict_types=1);
 
-namespace Gratis\Forms\Admin;
+namespace Juslintek\Forms\Admin;
 
-use Gratis\Forms\FormPostType;
-use Gratis\Forms\Storage\Submissions;
+use Juslintek\Forms\FormPostType;
+use Juslintek\Forms\Storage\Submissions;
 
 defined('ABSPATH') || exit;
 
@@ -13,7 +13,7 @@ defined('ABSPATH') || exit;
  */
 final class SubmissionsPage {
 
-    private const SLUG = 'gratis-forms-submissions';
+    public const SLUG = 'juslintek-forms-submissions';
 
     /**
      * Register the submenu under the Forms CPT.
@@ -21,8 +21,8 @@ final class SubmissionsPage {
     public static function register_menu(): void {
         $hook = add_submenu_page(
             'edit.php?post_type=' . FormPostType::POST_TYPE,
-            __('Submissions', 'gratis-forms'),
-            __('Submissions', 'gratis-forms'),
+            __('Submissions', 'juslintek-forms'),
+            __('Submissions', 'juslintek-forms'),
             'manage_options',
             self::SLUG,
             [__CLASS__, 'render']
@@ -48,7 +48,7 @@ final class SubmissionsPage {
         if ('delete' === $action && isset($_REQUEST['submission']) && !is_array($_REQUEST['submission'])) {
             $id    = absint(wp_unslash($_REQUEST['submission']));
             $nonce = isset($_REQUEST['_wpnonce']) ? sanitize_text_field(wp_unslash($_REQUEST['_wpnonce'])) : '';
-            if ($id > 0 && wp_verify_nonce($nonce, 'gratis_forms_delete_' . $id)) {
+            if ($id > 0 && wp_verify_nonce($nonce, 'juslintek_forms_delete_' . $id)) {
                 Submissions::delete($id);
                 self::redirect(['deleted' => 1]);
             }
@@ -70,7 +70,7 @@ final class SubmissionsPage {
         // CSV export.
         if ('export' === $action) {
             $nonce = isset($_REQUEST['_wpnonce']) ? sanitize_text_field(wp_unslash($_REQUEST['_wpnonce'])) : '';
-            if (wp_verify_nonce($nonce, 'gratis_forms_export')) {
+            if (wp_verify_nonce($nonce, 'juslintek_forms_export')) {
                 self::export_csv($form_id);
             }
         }
@@ -131,7 +131,7 @@ final class SubmissionsPage {
                 }
             }
         }
-        fputcsv($out, $columns); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fputcsv
+        fputcsv($out, array_map([__CLASS__, 'csv_cell'], $columns), ',', '"', ''); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fputcsv
 
         foreach ($rows as $row) {
             $line = ['id' => (int) $row['id'], 'created_at' => (string) $row['created_at']];
@@ -140,9 +140,9 @@ final class SubmissionsPage {
                     continue;
                 }
                 $value      = $row['data'][$col] ?? '';
-                $line[$col] = is_scalar($value) ? (string) $value : (string) wp_json_encode($value);
+                $line[$col] = self::csv_cell(is_scalar($value) ? (string) $value : (string) wp_json_encode($value));
             }
-            fputcsv($out, $line); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fputcsv
+            fputcsv($out, $line, ',', '"', ''); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fputcsv
         }
 
         fclose($out); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
@@ -150,11 +150,21 @@ final class SubmissionsPage {
     }
 
     /**
+     * Neutralise spreadsheet formula prefixes before writing a CSV cell.
+     */
+    private static function csv_cell(string $value): string {
+        if ('' !== $value && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+            return "'" . $value;
+        }
+        return $value;
+    }
+
+    /**
      * Render the page: either the single-submission view or the list table.
      */
     public static function render(): void {
         if (!current_user_can('manage_options')) {
-            wp_die(esc_html__('You do not have permission to access this page.', 'gratis-forms'));
+            wp_die(esc_html__('You do not have permission to access this page.', 'juslintek-forms'));
         }
 
         $action = isset($_GET['action']) ? sanitize_key(wp_unslash($_GET['action'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -170,23 +180,23 @@ final class SubmissionsPage {
         $table->prepare_items();
 
         echo '<div class="wrap">';
-        echo '<h1 class="wp-heading-inline">' . esc_html__('Form Submissions', 'gratis-forms') . '</h1>';
+        echo '<h1 class="wp-heading-inline">' . esc_html__('Form Submissions', 'juslintek-forms') . '</h1>';
 
         $export_url = wp_nonce_url(
             add_query_arg(
                 ['post_type' => FormPostType::POST_TYPE, 'page' => self::SLUG, 'action' => 'export', 'form_id' => $form_id],
                 admin_url('edit.php')
             ),
-            'gratis_forms_export'
+            'juslintek_forms_export'
         );
-        echo ' <a href="' . esc_url($export_url) . '" class="page-title-action">' . esc_html__('Export CSV', 'gratis-forms') . '</a>';
+        echo ' <a href="' . esc_url($export_url) . '" class="page-title-action">' . esc_html__('Export CSV', 'juslintek-forms') . '</a>';
         echo '<hr class="wp-header-end">';
 
         if (isset($_GET['deleted'])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
             $deleted = absint(wp_unslash($_GET['deleted'])); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
             echo '<div class="notice notice-success is-dismissible"><p>';
             /* translators: %d: number of deleted submissions. */
-            echo esc_html(sprintf(_n('%d submission deleted.', '%d submissions deleted.', $deleted, 'gratis-forms'), $deleted));
+            echo esc_html(sprintf(_n('%d submission deleted.', '%d submissions deleted.', $deleted, 'juslintek-forms'), $deleted));
             echo '</p></div>';
         }
 
@@ -203,13 +213,13 @@ final class SubmissionsPage {
         $id    = isset($_GET['submission']) ? absint(wp_unslash($_GET['submission'])) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
         $nonce = isset($_GET['_wpnonce']) ? sanitize_text_field(wp_unslash($_GET['_wpnonce'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
-        if ($id < 1 || !wp_verify_nonce($nonce, 'gratis_forms_view_' . $id)) {
-            wp_die(esc_html__('Invalid request.', 'gratis-forms'));
+        if ($id < 1 || !wp_verify_nonce($nonce, 'juslintek_forms_view_' . $id)) {
+            wp_die(esc_html__('Invalid request.', 'juslintek-forms'));
         }
 
         $row = Submissions::get($id);
         if (!$row) {
-            wp_die(esc_html__('Submission not found.', 'gratis-forms'));
+            wp_die(esc_html__('Submission not found.', 'juslintek-forms'));
         }
 
         if ('unread' === ($row['status'] ?? '')) {
@@ -223,12 +233,12 @@ final class SubmissionsPage {
 
         echo '<div class="wrap">';
         /* translators: %d: submission ID. */
-        echo '<h1>' . esc_html(sprintf(__('Submission #%d', 'gratis-forms'), $id)) . '</h1>';
-        echo '<p><a href="' . esc_url($back) . '">&larr; ' . esc_html__('Back to submissions', 'gratis-forms') . '</a></p>';
+        echo '<h1>' . esc_html(sprintf(__('Submission #%d', 'juslintek-forms'), $id)) . '</h1>';
+        echo '<p><a href="' . esc_url($back) . '">&larr; ' . esc_html__('Back to submissions', 'juslintek-forms') . '</a></p>';
 
         echo '<table class="widefat striped"><tbody>';
-        echo '<tr><th>' . esc_html__('Form', 'gratis-forms') . '</th><td>' . esc_html(get_the_title((int) $row['form_id'])) . '</td></tr>';
-        echo '<tr><th>' . esc_html__('Date', 'gratis-forms') . '</th><td>' . esc_html((string) $row['created_at']) . '</td></tr>';
+        echo '<tr><th>' . esc_html__('Form', 'juslintek-forms') . '</th><td>' . esc_html(get_the_title((int) $row['form_id'])) . '</td></tr>';
+        echo '<tr><th>' . esc_html__('Date', 'juslintek-forms') . '</th><td>' . esc_html((string) $row['created_at']) . '</td></tr>';
 
         foreach ((array) $row['data'] as $label => $value) {
             $display = is_scalar($value) ? (string) $value : (string) wp_json_encode($value);

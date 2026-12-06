@@ -1,8 +1,9 @@
 <?php declare(strict_types=1);
 
-namespace Gratis\Forms\Admin;
+namespace Juslintek\Forms\Admin;
 
-use Gratis\Forms\Storage\Submissions;
+use Juslintek\Forms\FormPostType;
+use Juslintek\Forms\Storage\Submissions;
 
 defined('ABSPATH') || exit;
 
@@ -39,10 +40,10 @@ final class SubmissionsListTable extends \WP_List_Table {
     public function get_columns(): array {
         return [
             'cb'         => '<input type="checkbox" />',
-            'id'         => __('ID', 'gratis-forms'),
-            'form'       => __('Form', 'gratis-forms'),
-            'summary'    => __('Submission', 'gratis-forms'),
-            'created_at' => __('Date', 'gratis-forms'),
+            'id'         => __('ID', 'juslintek-forms'),
+            'form'       => __('Form', 'juslintek-forms'),
+            'summary'    => __('Submission', 'juslintek-forms'),
+            'created_at' => __('Date', 'juslintek-forms'),
         ];
     }
 
@@ -62,18 +63,18 @@ final class SubmissionsListTable extends \WP_List_Table {
      */
     public function column_id($item): string {
         $id   = (int) $item['id'];
-        $base = admin_url('edit.php?post_type=gratis_form&page=gratis-forms-submissions');
+        $base = admin_url('edit.php?post_type=' . FormPostType::POST_TYPE . '&page=' . SubmissionsPage::SLUG);
 
-        $view_url = wp_nonce_url(add_query_arg(['action' => 'view', 'submission' => $id], $base), 'gratis_forms_view_' . $id);
-        $del_url  = wp_nonce_url(add_query_arg(['action' => 'delete', 'submission' => $id], $base), 'gratis_forms_delete_' . $id);
+        $view_url = wp_nonce_url(add_query_arg(['action' => 'view', 'submission' => $id], $base), 'juslintek_forms_view_' . $id);
+        $del_url  = wp_nonce_url(add_query_arg(['action' => 'delete', 'submission' => $id], $base), 'juslintek_forms_delete_' . $id);
 
         $actions = [
-            'view'   => sprintf('<a href="%s">%s</a>', esc_url($view_url), esc_html__('View', 'gratis-forms')),
+            'view'   => sprintf('<a href="%s">%s</a>', esc_url($view_url), esc_html__('View', 'juslintek-forms')),
             'delete' => sprintf(
-                '<a href="%s" class="submitdelete" onclick="return confirm(%s);">%s</a>',
+                '<a href="%s" class="submitdelete" onclick="%s">%s</a>',
                 esc_url($del_url),
-                esc_js("'" . __('Delete this submission?', 'gratis-forms') . "'"),
-                esc_html__('Delete', 'gratis-forms')
+                esc_attr('return confirm(' . wp_json_encode(__('Delete this submission?', 'juslintek-forms')) . ');'),
+                esc_html__('Delete', 'juslintek-forms')
             ),
         ];
 
@@ -89,7 +90,7 @@ final class SubmissionsListTable extends \WP_List_Table {
      */
     public function column_form($item): string {
         $title = get_the_title((int) $item['form_id']);
-        return $title ? esc_html($title) : esc_html__('(deleted form)', 'gratis-forms');
+        return $title ? esc_html($title) : esc_html__('(deleted form)', 'juslintek-forms');
     }
 
     /**
@@ -138,7 +139,7 @@ final class SubmissionsListTable extends \WP_List_Table {
      * @return array<string,string>
      */
     public function get_bulk_actions(): array {
-        return ['delete' => __('Delete', 'gratis-forms')];
+        return ['delete' => __('Delete', 'juslintek-forms')];
     }
 
     /**

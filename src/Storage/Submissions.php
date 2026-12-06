@@ -1,13 +1,13 @@
 <?php declare(strict_types=1);
 
-namespace Gratis\Forms\Storage;
+namespace Juslintek\Forms\Storage;
 
 defined('ABSPATH') || exit;
 
 /**
  * Custom database table storage for form submissions.
  *
- * Submissions are stored in a dedicated `{prefix}gratis_form_submissions`
+ * Submissions are stored in a dedicated `{prefix}juslintek_form_submissions`
  * table (one row per submission) rather than as posts, so large volumes of
  * entries do not bloat wp_posts/wp_postmeta. The submitted field values are
  * stored as a JSON blob in the `data` column.
@@ -18,14 +18,14 @@ final class Submissions {
     public const DB_VERSION = '1';
 
     /** Option key holding the installed schema version. */
-    private const VERSION_OPTION = 'gratis_forms_db_version';
+    private const VERSION_OPTION = 'juslintek_forms_db_version';
 
     /**
      * Fully-qualified table name including the site table prefix.
      */
     public static function table(): string {
         global $wpdb;
-        return $wpdb->prefix . 'gratis_form_submissions';
+        return $wpdb->prefix . 'juslintek_form_submissions';
     }
 
     /**

@@ -1,19 +1,19 @@
 /**
- * Gratis Forms — admin drag-and-drop field builder.
- * Maintains a JSON model of form fields in the hidden #gratis-forms-fields
+ * Juslintek Forms — admin drag-and-drop field builder.
+ * Maintains a JSON model of form fields in the hidden #juslintek-forms-fields
  * textarea (decoded server-side on save). Supports add, edit, remove and
  * native HTML5 drag-to-reorder.
  */
 (function () {
     'use strict';
 
-    var cfg = window.GratisFormsBuilder || { types: [], i18n: {} };
+    var cfg = window.JuslintekFormsBuilder || { types: [], i18n: {} };
     var i18n = cfg.i18n || {};
     var TYPES = cfg.types || ['text', 'email', 'textarea', 'select', 'checkbox', 'radio', 'file'];
     var WITH_OPTIONS = ['select', 'checkbox', 'radio'];
 
-    var root = document.getElementById('gratis-forms-builder-root');
-    var store = document.getElementById('gratis-forms-fields');
+    var root = document.getElementById('juslintek-forms-builder-root');
+    var store = document.getElementById('juslintek-forms-fields');
     if (!root || !store) {
         return;
     }
@@ -75,18 +75,18 @@
         root.innerHTML = '';
 
         if (!model.length) {
-            root.appendChild(el('p', { 'class': 'gf-builder-empty', text: i18n.empty || 'No fields yet.' }));
+            root.appendChild(el('p', { 'class': 'juslintek-forms-builder-empty', text: i18n.empty || 'No fields yet.' }));
         }
 
-        var list = el('div', { 'class': 'gf-builder-list' });
+        var list = el('div', { 'class': 'juslintek-forms-builder-list' });
 
         model.forEach(function (field, index) {
             list.appendChild(renderRow(field, index));
         });
         root.appendChild(list);
 
-        var controls = el('div', { 'class': 'gf-builder-controls' });
-        var select = el('select', { 'class': 'gf-builder-type' });
+        var controls = el('div', { 'class': 'juslintek-forms-builder-controls' });
+        var select = el('select', { 'class': 'juslintek-forms-builder-type' });
         TYPES.forEach(function (t) {
             select.appendChild(el('option', { value: t, text: t }));
         });
@@ -108,28 +108,28 @@
     }
 
     function renderRow(field, index) {
-        var row = el('div', { 'class': 'gf-builder-row', draggable: 'true', 'data-index': String(index) });
+        var row = el('div', { 'class': 'juslintek-forms-builder-row', draggable: 'true', 'data-index': String(index) });
 
-        var handle = el('span', { 'class': 'gf-builder-handle', title: i18n.drag || 'Drag', text: '⋮⋮' });
+        var handle = el('span', { 'class': 'juslintek-forms-builder-handle', title: i18n.drag || 'Drag', text: '⋮⋮' });
         row.appendChild(handle);
 
-        var body = el('div', { 'class': 'gf-builder-body' });
+        var body = el('div', { 'class': 'juslintek-forms-builder-body' });
 
-        var typeBadge = el('span', { 'class': 'gf-builder-badge', text: field.type });
+        var typeBadge = el('span', { 'class': 'juslintek-forms-builder-badge', text: field.type });
         body.appendChild(typeBadge);
 
-        var label = el('input', { type: 'text', 'class': 'gf-builder-label widefat', placeholder: i18n.label || 'Label', value: field.label || '' });
+        var label = el('input', { type: 'text', 'class': 'juslintek-forms-builder-label widefat', placeholder: i18n.label || 'Label', value: field.label || '' });
         label.addEventListener('input', function () { field.label = label.value; sync(); });
         body.appendChild(label);
 
         if (field.type !== 'file') {
-            var ph = el('input', { type: 'text', 'class': 'gf-builder-ph widefat', placeholder: i18n.placeholder || 'Placeholder', value: field.placeholder || '' });
+            var ph = el('input', { type: 'text', 'class': 'juslintek-forms-builder-ph widefat', placeholder: i18n.placeholder || 'Placeholder', value: field.placeholder || '' });
             ph.addEventListener('input', function () { field.placeholder = ph.value; sync(); });
             body.appendChild(ph);
         }
 
         if (WITH_OPTIONS.indexOf(field.type) !== -1) {
-            var opts = el('textarea', { 'class': 'gf-builder-options widefat', placeholder: i18n.options || 'Options (one per line)' });
+            var opts = el('textarea', { 'class': 'juslintek-forms-builder-options widefat', placeholder: i18n.options || 'Options (one per line)' });
             opts.value = (field.options || []).join('\n');
             opts.addEventListener('input', function () {
                 field.options = opts.value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
@@ -138,7 +138,7 @@
             body.appendChild(opts);
         }
 
-        var reqLabel = el('label', { 'class': 'gf-builder-req' });
+        var reqLabel = el('label', { 'class': 'juslintek-forms-builder-req' });
         var req = el('input', { type: 'checkbox' });
         req.checked = !!field.required;
         req.addEventListener('change', function () { field.required = req.checked; sync(); });
@@ -148,7 +148,7 @@
 
         body.appendChild(renderConditional(field, index));
 
-        var remove = el('button', { type: 'button', 'class': 'button-link gf-builder-remove', text: i18n.remove || 'Remove' });
+        var remove = el('button', { type: 'button', 'class': 'button-link juslintek-forms-builder-remove', text: i18n.remove || 'Remove' });
         remove.addEventListener('click', function () {
             model.splice(index, 1);
             sync();
@@ -184,9 +184,9 @@
     // action / source-field / operator / value controls. The source field is
     // referenced by its stable id, so reordering fields keeps rules intact.
     function renderConditional(field, index) {
-        var wrap = el('div', { 'class': 'gf-builder-cond' });
+        var wrap = el('div', { 'class': 'juslintek-forms-builder-cond' });
 
-        var toggleLabel = el('label', { 'class': 'gf-builder-cond-toggle' });
+        var toggleLabel = el('label', { 'class': 'juslintek-forms-builder-cond-toggle' });
         var toggle = el('input', { type: 'checkbox' });
         toggle.checked = !!field.conditional;
         toggle.addEventListener('change', function () {
@@ -208,14 +208,14 @@
 
         var others = model.filter(function (f, i) { return i !== index; });
         if (!others.length) {
-            wrap.appendChild(el('p', { 'class': 'gf-builder-cond-note', text: i18n.condNoFields || 'Add another field first to use it as a condition.' }));
+            wrap.appendChild(el('p', { 'class': 'juslintek-forms-builder-cond-note', text: i18n.condNoFields || 'Add another field first to use it as a condition.' }));
             return wrap;
         }
 
         var cond = field.conditional;
-        var line = el('div', { 'class': 'gf-builder-cond-line' });
+        var line = el('div', { 'class': 'juslintek-forms-builder-cond-line' });
 
-        var actionSel = el('select', { 'class': 'gf-builder-cond-action' });
+        var actionSel = el('select', { 'class': 'juslintek-forms-builder-cond-action' });
         [['show', i18n.condShow || 'Show'], ['hide', i18n.condHide || 'Hide']].forEach(function (p) {
             actionSel.appendChild(el('option', { value: p[0], text: p[1] }));
         });
@@ -223,9 +223,9 @@
         actionSel.addEventListener('change', function () { cond.action = actionSel.value; sync(); });
         line.appendChild(actionSel);
 
-        line.appendChild(el('span', { 'class': 'gf-builder-cond-text', text: ' ' + (i18n.condWhen || 'this field when') + ' ' }));
+        line.appendChild(el('span', { 'class': 'juslintek-forms-builder-cond-text', text: ' ' + (i18n.condWhen || 'this field when') + ' ' }));
 
-        var fieldSel = el('select', { 'class': 'gf-builder-cond-field' });
+        var fieldSel = el('select', { 'class': 'juslintek-forms-builder-cond-field' });
         fieldSel.appendChild(el('option', { value: '', text: i18n.condSelect || '— Select a field —' }));
         model.forEach(function (f, i) {
             if (i === index) {
@@ -238,7 +238,7 @@
         fieldSel.addEventListener('change', function () { cond.field = fieldSel.value; sync(); });
         line.appendChild(fieldSel);
 
-        var opSel = el('select', { 'class': 'gf-builder-cond-op' });
+        var opSel = el('select', { 'class': 'juslintek-forms-builder-cond-op' });
         [['is', i18n.condIs || 'is'], ['is_not', i18n.condIsNot || 'is not'], ['contains', i18n.condContains || 'contains']].forEach(function (p) {
             opSel.appendChild(el('option', { value: p[0], text: p[1] }));
         });
@@ -246,7 +246,7 @@
         opSel.addEventListener('change', function () { cond.operator = opSel.value; sync(); });
         line.appendChild(opSel);
 
-        var valInput = el('input', { type: 'text', 'class': 'gf-builder-cond-value', placeholder: i18n.condValue || 'Value', value: cond.value || '' });
+        var valInput = el('input', { type: 'text', 'class': 'juslintek-forms-builder-cond-value', placeholder: i18n.condValue || 'Value', value: cond.value || '' });
         valInput.addEventListener('input', function () { cond.value = valInput.value; sync(); });
         line.appendChild(valInput);
 

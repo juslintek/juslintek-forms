@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-namespace Gratis\Forms;
+namespace Juslintek\Forms;
 
 defined('ABSPATH') || exit;
 
@@ -12,10 +12,10 @@ defined('ABSPATH') || exit;
 final class Settings {
 
     /** Option name holding all global settings. */
-    public const OPTION = 'gratis_forms_settings';
+    public const OPTION = 'juslintek_forms_settings';
 
-    private const GROUP = 'gratis_forms_settings_group';
-    private const PAGE  = 'gratis-forms-settings';
+    private const GROUP = 'juslintek_forms_settings_group';
+    private const PAGE  = 'juslintek-forms-settings';
 
     /**
      * Default values for every global setting.
@@ -65,8 +65,8 @@ final class Settings {
     public static function register_menu(): void {
         add_submenu_page(
             'edit.php?post_type=' . FormPostType::POST_TYPE,
-            __('Form Settings', 'gratis-forms'),
-            __('Settings', 'gratis-forms'),
+            __('Form Settings', 'juslintek-forms'),
+            __('Settings', 'juslintek-forms'),
             'manage_options',
             self::PAGE,
             [__CLASS__, 'render_page']
@@ -111,30 +111,30 @@ final class Settings {
      */
     public static function render_page(): void {
         if (!current_user_can('manage_options')) {
-            wp_die(esc_html__('You do not have permission to access this page.', 'gratis-forms'));
+            wp_die(esc_html__('You do not have permission to access this page.', 'juslintek-forms'));
         }
 
         $settings = self::all();
 
         echo '<div class="wrap">';
-        echo '<h1>' . esc_html__('Form Settings', 'gratis-forms') . '</h1>';
-        echo '<p>' . esc_html__('Optional reCAPTCHA v3 anti-spam protection. Leave blank to rely on the built-in honeypot only.', 'gratis-forms') . '</p>';
+        echo '<h1>' . esc_html__('Form Settings', 'juslintek-forms') . '</h1>';
+        echo '<p>' . esc_html__('Optional reCAPTCHA v3 anti-spam protection. Leave blank to rely on the built-in honeypot only.', 'juslintek-forms') . '</p>';
 
         echo '<form method="post" action="options.php">';
         settings_fields(self::GROUP);
         echo '<table class="form-table" role="presentation"><tbody>';
 
-        echo '<tr><th scope="row"><label for="gf_site_key">' . esc_html__('reCAPTCHA v3 site key', 'gratis-forms') . '</label></th><td>';
-        echo '<input type="text" id="gf_site_key" class="regular-text" name="' . esc_attr(self::OPTION) . '[recaptcha_site_key]" value="' . esc_attr((string) $settings['recaptcha_site_key']) . '">';
+        echo '<tr><th scope="row"><label for="juslintek_forms_site_key">' . esc_html__('reCAPTCHA v3 site key', 'juslintek-forms') . '</label></th><td>';
+        echo '<input type="text" id="juslintek_forms_site_key" class="regular-text" name="' . esc_attr(self::OPTION) . '[recaptcha_site_key]" value="' . esc_attr((string) $settings['recaptcha_site_key']) . '">';
         echo '</td></tr>';
 
-        echo '<tr><th scope="row"><label for="gf_secret_key">' . esc_html__('reCAPTCHA v3 secret key', 'gratis-forms') . '</label></th><td>';
-        echo '<input type="text" id="gf_secret_key" class="regular-text" name="' . esc_attr(self::OPTION) . '[recaptcha_secret_key]" value="' . esc_attr((string) $settings['recaptcha_secret_key']) . '">';
+        echo '<tr><th scope="row"><label for="juslintek_forms_secret_key">' . esc_html__('reCAPTCHA v3 secret key', 'juslintek-forms') . '</label></th><td>';
+        echo '<input type="text" id="juslintek_forms_secret_key" class="regular-text" name="' . esc_attr(self::OPTION) . '[recaptcha_secret_key]" value="' . esc_attr((string) $settings['recaptcha_secret_key']) . '">';
         echo '</td></tr>';
 
-        echo '<tr><th scope="row"><label for="gf_threshold">' . esc_html__('Score threshold', 'gratis-forms') . '</label></th><td>';
-        echo '<input type="number" id="gf_threshold" step="0.1" min="0" max="1" class="small-text" name="' . esc_attr(self::OPTION) . '[recaptcha_threshold]" value="' . esc_attr((string) $settings['recaptcha_threshold']) . '"> ';
-        echo '<span class="description">' . esc_html__('Submissions scoring below this value (0.0–1.0) are rejected as spam. Default 0.5.', 'gratis-forms') . '</span>';
+        echo '<tr><th scope="row"><label for="juslintek_forms_threshold">' . esc_html__('Score threshold', 'juslintek-forms') . '</label></th><td>';
+        echo '<input type="number" id="juslintek_forms_threshold" step="0.1" min="0" max="1" class="small-text" name="' . esc_attr(self::OPTION) . '[recaptcha_threshold]" value="' . esc_attr((string) $settings['recaptcha_threshold']) . '"> ';
+        echo '<span class="description">' . esc_html__('Submissions scoring below this value (0.0–1.0) are rejected as spam. Default 0.5.', 'juslintek-forms') . '</span>';
         echo '</td></tr>';
 
         echo '</tbody></table>';

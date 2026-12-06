@@ -1,9 +1,9 @@
-/* Gratis Forms — admin builder styles. */
-#gratis-forms-builder-root {
+/* Juslintek Forms — admin builder styles. */
+#juslintek-forms-builder-root {
     margin-top: 0.5rem;
 }
 
-.gf-builder-empty {
+.juslintek-forms-builder-empty {
     padding: 1rem;
     background: #f6f7f7;
     border: 1px dashed #c3c4c7;
@@ -11,7 +11,7 @@
     color: #646970;
 }
 
-.gf-builder-row {
+.juslintek-forms-builder-row {
     display: flex;
     align-items: flex-start;
     gap: 0.5rem;
@@ -22,11 +22,11 @@
     border-radius: 4px;
 }
 
-.gf-builder-row.is-dragging {
+.juslintek-forms-builder-row.is-dragging {
     opacity: 0.5;
 }
 
-.gf-builder-handle {
+.juslintek-forms-builder-handle {
     cursor: grab;
     color: #a7aaad;
     font-weight: 700;
@@ -34,14 +34,14 @@
     user-select: none;
 }
 
-.gf-builder-body {
+.juslintek-forms-builder-body {
     flex: 1;
     display: flex;
     flex-direction: column;
     gap: 0.4rem;
 }
 
-.gf-builder-badge {
+.juslintek-forms-builder-badge {
     display: inline-block;
     align-self: flex-start;
     padding: 0.1rem 0.5rem;
@@ -52,36 +52,36 @@
     text-transform: uppercase;
 }
 
-.gf-builder-options {
+.juslintek-forms-builder-options {
     min-height: 70px;
 }
 
-.gf-builder-req {
+.juslintek-forms-builder-req {
     font-size: 0.9rem;
 }
 
-.gf-builder-remove {
+.juslintek-forms-builder-remove {
     align-self: flex-start;
     color: #d63638;
 }
 
-.gf-builder-controls {
+.juslintek-forms-builder-controls {
     display: flex;
     gap: 0.5rem;
     margin-top: 0.75rem;
 }
 
-.gf-builder-cond {
+.juslintek-forms-builder-cond {
     margin-top: 0.2rem;
     padding-top: 0.4rem;
     border-top: 1px dashed #dcdcde;
 }
 
-.gf-builder-cond-toggle {
+.juslintek-forms-builder-cond-toggle {
     font-size: 0.9rem;
 }
 
-.gf-builder-cond-line {
+.juslintek-forms-builder-cond-line {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -89,17 +89,17 @@
     margin-top: 0.4rem;
 }
 
-.gf-builder-cond-text {
+.juslintek-forms-builder-cond-text {
     color: #646970;
     font-size: 0.9rem;
 }
 
-.gf-builder-cond-value {
+.juslintek-forms-builder-cond-value {
     flex: 1;
     min-width: 8rem;
 }
 
-.gf-builder-cond-note {
+.juslintek-forms-builder-cond-note {
     margin: 0.4rem 0 0;
     color: #646970;
     font-size: 0.85rem;

@@ -1,13 +1,14 @@
 <?php declare(strict_types=1);
 
-namespace Gratis\Forms\CLI;
+namespace Juslintek\Forms\CLI;
 
-use Gratis\Forms\Storage\Submissions;
+use Juslintek\Forms\FormPostType;
+use Juslintek\Forms\Storage\Submissions;
 
 defined('ABSPATH') || exit;
 
 /**
- * WP-CLI commands for the Gratis Forms plugin.
+ * WP-CLI commands for the Juslintek Forms plugin.
  */
 final class FormsCommand {
 
@@ -22,7 +23,7 @@ final class FormsCommand {
     public function list($args, $assoc_args): void {
         unset($args, $assoc_args);
 
-        $forms = get_posts(['post_type' => 'gratis_form', 'numberposts' => -1, 'post_status' => 'any']);
+        $forms = get_posts(['post_type' => FormPostType::POST_TYPE, 'numberposts' => 1000, 'post_status' => 'any']); // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_numberposts -- bounded CLI listing.
         if (empty($forms)) {
             \WP_CLI::log('No forms.');
             return;

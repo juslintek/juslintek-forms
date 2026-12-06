@@ -1,4 +1,4 @@
-=== Gratis Forms ===
+=== Juslintek Forms ===
 Contributors: juslintek
 Tags: forms, contact form, form builder, recaptcha, spam
 Requires at least: 6.4
@@ -12,36 +12,32 @@ Drag-and-drop form builder with conditional fields, anti-spam, and submission st
 
 == Description ==
 
-Drag-and-drop form builder with conditional fields, anti-spam, and submission storage.
-
-Part of the Gratis suite — a collection of free, no-upsell WordPress plugins.
+Juslintek Forms provides a drag-and-drop form builder with conditional fields, anti-spam protection, and submission storage in a dedicated database table.
 
 **Features:**
 
 * Drag-and-drop builder with seven field types
+* Conditional show/hide field rules
 * Honeypot and optional reCAPTCHA v3 anti-spam
 * Submission storage in a dedicated table
 * Admin notification email and CSV export
-
-**Philosophy:**
-
-Everything is free. No "Pro" version, no locked features, no nag screens. Optional managed cloud services may be offered separately to cover infrastructure costs.
+* Shortcode embedding via `[juslintek_form id="123"]` or `[juslintek-form id="123"]`
 
 == Installation ==
 
 1. Upload the plugin folder to `/wp-content/plugins/`.
 2. Activate the plugin through the **Plugins** menu in WordPress.
-3. Configure it from its settings screen in the WordPress admin.
+3. Create a form under **Forms** in the WordPress admin and embed it with its shortcode.
 
 == Frequently Asked Questions ==
-
-= Is this plugin really free? =
-
-Yes. Everything is free — no "Pro" version, no locked features, and no nag screens. Optional managed cloud services may be offered separately to cover infrastructure costs.
 
 = Does this plugin make external HTTP requests? =
 
 No, unless you explicitly configure Google reCAPTCHA v3 keys in the plugin settings.
+
+= Does it work with page caching? =
+
+Yes. The front-end submission handler refreshes its security nonce via a non-cacheable REST endpoint before submitting.
 
 = Where do I get support? =
 
